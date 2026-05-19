@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AuthScreen } from "./components/auth/AuthScreen";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -6,13 +6,6 @@ import { AppNavigation, AppView } from "./components/AppNavigation";
 import { ModelCard } from "./components/ModelCard";
 import { ModelDetailsDialog } from "./components/ModelDetailsDialog";
 import { ModelLibraryDialog } from "./components/ModelLibraryDialog";
-import { ModelLibraryView } from "./components/ModelLibraryView";
-import { ModelBuilder } from "./components/model-builder/ModelBuilder";
-import { MyModels } from "./components/MyModels";
-import { ImportExportView } from "./components/ImportExportView";
-import { DocumentationView } from "./components/DocumentationView";
-import { OSSInput } from "./components/OSSInput";
-import { ResultsDashboard } from "./components/ResultsDashboard";
 import { Button } from "./components/ui/button";
 import { Card, CardContent } from "./components/ui/card";
 import { Alert, AlertDescription } from "./components/ui/alert";
@@ -27,6 +20,38 @@ import { OSSProject, AssessmentResult, QualityModel } from "./types";
 import { FileCode2, BarChart3, Sparkles, ArrowRight, Info, Library, Star, CheckCircle2 } from "lucide-react";
 
 type Step = "model" | "projects" | "results";
+
+const ModelLibraryView = lazy(() =>
+  import("./components/ModelLibraryView").then((module) => ({ default: module.ModelLibraryView }))
+);
+const ModelBuilder = lazy(() =>
+  import("./components/model-builder/ModelBuilder").then((module) => ({ default: module.ModelBuilder }))
+);
+const MyModels = lazy(() =>
+  import("./components/MyModels").then((module) => ({ default: module.MyModels }))
+);
+const ImportExportView = lazy(() =>
+  import("./components/ImportExportView").then((module) => ({ default: module.ImportExportView }))
+);
+const DocumentationView = lazy(() =>
+  import("./components/DocumentationView").then((module) => ({ default: module.DocumentationView }))
+);
+const OSSInput = lazy(() =>
+  import("./components/OSSInput").then((module) => ({ default: module.OSSInput }))
+);
+const ResultsDashboard = lazy(() =>
+  import("./components/ResultsDashboard").then((module) => ({ default: module.ResultsDashboard }))
+);
+
+function ViewLoadingFallback() {
+  return (
+    <Card className="border-dashed border-2 border-[#c3bfa3] bg-[#e6e2d3]">
+      <CardContent className="py-12 text-center text-muted-foreground">
+        Loading view...
+      </CardContent>
+    </Card>
+  );
+}
 
 function AppContent() {
   const { user, login, register, isAuthenticated } = useAuth();
@@ -394,11 +419,13 @@ function AppContent() {
                       </Card>
                     )}
 
-                    <OSSInput
-                      projects={selectedProjects}
-                      onAddProject={handleAddProject}
-                      onRemoveProject={handleRemoveProject}
-                    />
+                    <Suspense fallback={<ViewLoadingFallback />}>
+                      <OSSInput
+                        projects={selectedProjects}
+                        onAddProject={handleAddProject}
+                        onRemoveProject={handleRemoveProject}
+                      />
+                    </Suspense>
 
                     <div className="flex justify-between pt-4">
                       <Button variant="outline" onClick={() => setCurrentStep("model")}>
@@ -455,11 +482,13 @@ function AppContent() {
                           </div>
                         </div>
 
-                        <ResultsDashboard
-                          results={results}
-                          projects={selectedProjects}
-                          modelName={selectedModel?.name || ""}
-                        />
+                        <Suspense fallback={<ViewLoadingFallback />}>
+                          <ResultsDashboard
+                            results={results}
+                            projects={selectedProjects}
+                            modelName={selectedModel?.name || ""}
+                          />
+                        </Suspense>
                       </>
                     )}
                   </div>
@@ -469,44 +498,54 @@ function AppContent() {
 
             {/* Model Library View */}
             {currentView === "model-library" && (
-              <ModelLibraryView
-                models={allModels}
-                onViewDetails={handleViewDetails}
-                onSelectForEvaluation={handleSelectForEvaluation}
-              />
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <ModelLibraryView
+                  models={allModels}
+                  onViewDetails={handleViewDetails}
+                  onSelectForEvaluation={handleSelectForEvaluation}
+                />
+              </Suspense>
             )}
 
             {/* Create/Edit Model View */}
             {currentView === "create-model" && (
-              <ModelBuilder
-                onSave={handleSaveModel}
-                initialModel={editingModel || undefined}
-                mode={editingModel ? "edit" : "create"}
-              />
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <ModelBuilder
+                  onSave={handleSaveModel}
+                  initialModel={editingModel || undefined}
+                  mode={editingModel ? "edit" : "create"}
+                />
+              </Suspense>
             )}
 
             {/* My Models View */}
             {currentView === "my-models" && (
-              <MyModels
-                models={customModels}
-                isLoading={isLoadingModels}
-                onEdit={handleEditModel}
-                onDelete={handleDeleteModel}
-                onCreateNew={handleCreateNew}
-              />
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <MyModels
+                  models={customModels}
+                  isLoading={isLoadingModels}
+                  onEdit={handleEditModel}
+                  onDelete={handleDeleteModel}
+                  onCreateNew={handleCreateNew}
+                />
+              </Suspense>
             )}
 
             {/* Import/Export View */}
             {currentView === "import-export" && (
-              <ImportExportView
-                models={customModels}
-                onImport={handleImportModel}
-              />
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <ImportExportView
+                  models={customModels}
+                  onImport={handleImportModel}
+                />
+              </Suspense>
             )}
 
             {/* Documentation View */}
             {currentView === "documentation" && (
-              <DocumentationView />
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <DocumentationView />
+              </Suspense>
             )}
           </div>
         </main>
