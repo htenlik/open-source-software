@@ -1,8 +1,5 @@
 package com.example.demo.controller;
 
-import com.example.demo.controller.ModelController.QualityCharacteristicResponse;
-import com.example.demo.controller.ModelController.QualityModelResponse;
-import com.example.demo.controller.ModelController.QualitySubcharacteristicResponse;
 import com.example.demo.controller.dto.QualityModelFullDto;
 import com.example.demo.model.InformationNeed;
 import com.example.demo.model.MeasurableConcept;
