@@ -5,6 +5,8 @@ import { Alert, AlertDescription } from "../ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Code2, AlertCircle, CheckCircle2, Eye } from "lucide-react";
 import { QualityModel } from "../../types";
+import { parseDslModel } from "../../api/modelApi";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface ModelBuilderDSLProps {
   onSave: (model: QualityModel) => void;
@@ -37,17 +39,18 @@ const exampleDSL = `model OpenBRR {
 }`;
 
 export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) {
+  const { user } = useAuth();
   const [dslCode, setDslCode] = useState(initialModel ? generateDSLFromModel(initialModel) : exampleDSL);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [preview, setPreview] = useState<QualityModel | null>(null);
 
-  const handleParse = () => {
+  const handleParse = async () => {
     setError("");
     setSuccess(false);
     
     try {
-      const parsed = parseDSL(dslCode);
+      const parsed = await parseDslModel(dslCode, user?.id);
       setPreview(parsed);
       setSuccess(true);
     } catch (err) {
@@ -104,7 +107,7 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
 
           <div className="flex gap-2">
             <Button
-              onClick={handleParse}
+              onClick={() => void handleParse()}
               className="bg-[#556b2f] hover:bg-[#6b8535]"
             >
               <Eye className="size-4 mr-2" />
@@ -146,16 +149,16 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
                   <div className="flex items-center justify-between">
                     <h5 className="font-medium">{characteristic.name}</h5>
                     <span className="text-xs text-muted-foreground">
-                      Weight: {(characteristic.weight * 100).toFixed(0)}%
+                      Weight: {(((characteristic.weight ?? 1) as number) * 100).toFixed(0)}%
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">{characteristic.description}</p>
                   <div className="mt-2 space-y-1">
-                    {characteristic.measures?.map((measure) => (
+                    {(characteristic.subCharacteristics ?? []).map((measure) => (
                       <div key={measure.id} className="text-sm pl-3 border-l-2 border-[#c3bfa3]">
                         <span className="font-medium">{measure.name}</span>
                         <span className="text-muted-foreground ml-2">
-                          ({(measure.weight * 100).toFixed(0)}%, {measure.unit})
+                          ({(((measure.weight ?? 1) as number) * 100).toFixed(0)}%)
                         </span>
                       </div>
                     ))}
@@ -170,47 +173,6 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
   );
 }
 
-// Simple DSL parser (mock implementation)
-function parseDSL(dsl: string): QualityModel {
-  const lines = dsl.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'));
-  
-  const modelMatch = lines[0].match(/model\s+(\w+)/);
-  if (!modelMatch) throw new Error("Model name not found");
-  
-  const name = modelMatch[1];
-  const versionLine = lines.find(l => l.startsWith('version:'));
-  const descLine = lines.find(l => l.startsWith('description:'));
-  
-  const version = versionLine?.match(/version:\s*"([^"]+)"/)?.[1] || "1.0";
-  const description = descLine?.match(/description:\s*"([^"]+)"/)?.[1] || "";
-  
-  // Mock parsing - in real implementation, you'd parse characteristics and measures
-  return {
-    id: name.toLowerCase() + "-" + Date.now(),
-    name,
-    version,
-    description,
-    totalMeasures: 2,
-    characteristics: [
-      {
-        id: "functionality",
-        name: "Functionality",
-        description: "Measures functional completeness and correctness",
-        weight: 0.25,
-        measures: [
-          {
-            id: "feature_completeness",
-            name: "Feature Completeness",
-            description: "Degree to which required features are implemented",
-            weight: 0.4,
-            unit: "%"
-          }
-        ]
-      }
-    ]
-  };
-}
-
 function generateDSLFromModel(model: QualityModel): string {
   let dsl = `model ${model.name} {\n`;
   dsl += `  version: "${model.version}"\n`;
@@ -220,9 +182,9 @@ function generateDSLFromModel(model: QualityModel): string {
     dsl += `  characteristic ${characteristic.name.replace(/\s+/g, '')} (weight: ${characteristic.weight}) {\n`;
     dsl += `    description: "${characteristic.description}"\n\n`;
     
-    characteristic.measures?.forEach(measure => {
-      dsl += `    measure ${measure.name.replace(/\s+/g, '')} (weight: ${measure.weight}, unit: "${measure.unit || 'score'}") {\n`;
-      dsl += `      description: "${measure.description}"\n`;
+    characteristic.subCharacteristics?.forEach(subCharacteristic => {
+      dsl += `    measure ${subCharacteristic.name.replace(/\s+/g, '')} (weight: ${subCharacteristic.weight}) {\n`;
+      dsl += `      description: "${subCharacteristic.description}"\n`;
       dsl += `    }\n`;
     });
     

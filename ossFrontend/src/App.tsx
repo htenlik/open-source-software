@@ -20,7 +20,7 @@ import { Progress } from "./components/ui/progress";
 import { Badge } from "./components/ui/badge";
 import { Toaster } from "./components/ui/sonner";
 import { toast } from "sonner@2.0.3";
-import { createFullModel, deleteModel, getMyModels, updateFullModel } from "./api/modelApi";
+import { createFullModel, deleteModel, getFullModel, getMyModels, updateFullModel } from "./api/modelApi";
 import { mockModels } from "./data/mockModels";
 import { mockResults, mockProjects as sampleProjects } from "./data/mockResults";
 import { OSSProject, AssessmentResult, QualityModel } from "./types";
@@ -77,8 +77,17 @@ function AppContent() {
     setSelectedModelId(modelId);
   };
 
-  const handleViewDetails = (model: QualityModel) => {
-    setDetailsDialogModel(model);
+  const handleViewDetails = async (model: QualityModel) => {
+    if (!model.isCustom) {
+      setDetailsDialogModel(model);
+      return;
+    }
+
+    try {
+      setDetailsDialogModel(await getFullModel(model.id ?? model.quality_model_id));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load model details");
+    }
   };
 
   const handleSaveModel = async (model: QualityModel) => {
