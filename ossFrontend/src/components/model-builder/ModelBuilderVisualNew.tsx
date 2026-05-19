@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { 
   QualityModel, Characteristic, SubCharacteristic, 
-  MeasurableConcept, Entity, Measure, RelationImpact
+  MeasurableConcept, Entity, Measure, RelationImpact, ExtendedMeasurableConcept, ExtendedMeasure
 } from "../../types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
@@ -28,16 +28,6 @@ import { useAuth } from "../../contexts/AuthContext";
 interface ModelBuilderVisualNewProps {
   onSave: (model: QualityModel) => void;
   initialModel?: QualityModel;
-}
-
-interface ExtendedMeasure extends Measure {
-  entities?: Entity[];
-}
-
-interface ExtendedMeasurableConcept extends MeasurableConcept {
-  oss_aspect?: 'code-based' | 'community-based';
-  measures?: ExtendedMeasure[];
-  entities?: Entity[];
 }
 
 interface SubCharMCLink {
@@ -67,14 +57,20 @@ export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisu
   const [modelScope, setModelScope] = useState(initialModel?.scope || "");
   
   // OSS Aspect Weights
-  const [codeBasedWeight, setCodeBasedWeight] = useState(50);
+  const [codeBasedWeight, setCodeBasedWeight] = useState(
+    Math.round((initialModel?.ossAspects?.find((aspect) => aspect.code_based)?.weight ?? 0.5) * 100)
+  );
   const communityBasedWeight = 100 - codeBasedWeight;
   
   // Model-level Measurable Concepts
-  const [measurableConcepts, setMeasurableConcepts] = useState<ExtendedMeasurableConcept[]>([]);
+  const [measurableConcepts, setMeasurableConcepts] = useState<ExtendedMeasurableConcept[]>(
+    initialModel?.measurableConcepts ?? []
+  );
   
   // Characteristics
-  const [characteristics, setCharacteristics] = useState<ExtendedCharacteristic[]>([]);
+  const [characteristics, setCharacteristics] = useState<ExtendedCharacteristic[]>(
+    (initialModel?.characteristics as ExtendedCharacteristic[]) ?? []
+  );
   
   // UI state
   const [showISO25010Dialog, setShowISO25010Dialog] = useState(false);
@@ -352,24 +348,63 @@ export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisu
 
   // Handle save
   const handleSave = () => {
+    const modelId = initialModel?.quality_model_id || initialModel?.id || generateId("model");
+    const impacts: RelationImpact[] = [];
+    for (const characteristic of characteristics) {
+      for (const subCharacteristic of characteristic.subCharacteristics ?? []) {
+        for (const linkedConcept of subCharacteristic.linkedConcepts ?? []) {
+          impacts.push({
+            impact_id: generateId("impact"),
+            source_measurable_id: linkedConcept.measurable_concept_id,
+            target_subchar_id: subCharacteristic.subcharacteristic_id,
+            impact_value: linkedConcept.impact_value,
+            rationale: linkedConcept.rationale,
+          });
+        }
+      }
+    }
+
     const model: QualityModel = {
-      quality_model_id: initialModel?.quality_model_id || generateId("model"),
+      quality_model_id: modelId,
       model_name: modelName,
       description: modelDescription,
       version: modelVersion,
-      author_id: 1,
+      author_id: Number(user?.id ?? initialModel?.author_id ?? 1),
       creation_date: initialModel?.creation_date || new Date(),
       last_modified_date: new Date(),
       is_public: false,
       status: "draft",
       
-      id: initialModel?.id || generateId("model"),
+      id: modelId,
       name: modelName,
       author: modelAuthor,
       purpose: modelPurpose,
       scope: modelScope,
       characteristics: characteristics as Characteristic[],
-      totalMeasures: measurableConcepts.reduce((total, mc) => total + (mc.measures?.length || 0), 0)
+      totalMeasures: measurableConcepts.reduce((total, mc) => total + (mc.measures?.length || 0), 0),
+      measurableConcepts,
+      impacts,
+      informationNeed: {
+        information_need_id: initialModel?.informationNeed?.information_need_id || `IN_${modelId}`,
+        viewpoint: modelScope || "OSS projects",
+        quality_requirement: modelPurpose || modelDescription || "Assess OSS quality",
+        description: modelDescription,
+        expected_output_type: "evaluation",
+      },
+      ossAspects: [
+        {
+          oss_aspect_id: "CODE",
+          aspect_name: "Code-based",
+          weight: codeBasedWeight / 100,
+          code_based: true,
+        },
+        {
+          oss_aspect_id: "COMM",
+          aspect_name: "Community-based",
+          weight: communityBasedWeight / 100,
+          code_based: false,
+        },
+      ],
     };
 
     onSave(model);

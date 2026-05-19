@@ -28,6 +28,8 @@ public class QualityModelFullDto {
     private List<OssAspectWeightDto> ossAspects;
     private List<MeasurableConceptDto> measurableConcepts;
     private List<ImpactDto> impacts;
+    private String purpose;
+    private String scope;
 
     // Existing nested fields
     private List<CharacteristicDto> characteristics;
@@ -62,6 +64,7 @@ public class QualityModelFullDto {
         private String definition;
         private String ossAspectId;
         private List<MeasureDto> measures;
+        private List<EntityDto> entities;
     }
 
     @Data
@@ -71,6 +74,20 @@ public class QualityModelFullDto {
         private String measureId;
         private String name;
         private String definition;
+        private String unit;
+        private BigDecimal weight;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EntityDto {
+        private String entityId;
+        private String entityType;
+        private String entityName;
+        private String description;
+        private String dataSource;
+        private String relationType;
     }
 
     @Data

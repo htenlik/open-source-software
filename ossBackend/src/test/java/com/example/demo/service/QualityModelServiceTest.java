@@ -14,7 +14,16 @@ import com.example.demo.exception.NotFoundException;
 import com.example.demo.mapper.QualityModelMapper;
 import com.example.demo.model.QualityModel;
 import com.example.demo.model.User;
+import com.example.demo.repository.EntityMeasurableRelationRepository;
+import com.example.demo.repository.EntityRecordRepository;
+import com.example.demo.repository.MeasurableConceptRepository;
+import com.example.demo.repository.MeasureMeasurableRepository;
+import com.example.demo.repository.ModelSharingRepository;
+import com.example.demo.repository.ModelVersionRepository;
+import com.example.demo.repository.QualityCharacteristicRepository;
 import com.example.demo.repository.QualityModelRepository;
+import com.example.demo.repository.QualitySubcharacteristicRepository;
+import com.example.demo.repository.RelationImpactRepository;
 import com.example.demo.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +42,33 @@ class QualityModelServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private RelationImpactRepository relationImpactRepository;
+
+    @Mock
+    private EntityMeasurableRelationRepository entityMeasurableRelationRepository;
+
+    @Mock
+    private EntityRecordRepository entityRecordRepository;
+
+    @Mock
+    private MeasureMeasurableRepository measureMeasurableRepository;
+
+    @Mock
+    private MeasurableConceptRepository measurableConceptRepository;
+
+    @Mock
+    private QualitySubcharacteristicRepository qualitySubcharacteristicRepository;
+
+    @Mock
+    private QualityCharacteristicRepository qualityCharacteristicRepository;
+
+    @Mock
+    private ModelVersionRepository modelVersionRepository;
+
+    @Mock
+    private ModelSharingRepository modelSharingRepository;
+
     private QualityModelService qualityModelService;
 
     @BeforeEach
@@ -41,7 +77,16 @@ class QualityModelServiceTest {
         qualityModelService = new QualityModelService(
                 qualityModelRepository,
                 userRepository,
-                new QualityModelMapper());
+                new QualityModelMapper(),
+                relationImpactRepository,
+                entityMeasurableRelationRepository,
+                entityRecordRepository,
+                measureMeasurableRepository,
+                measurableConceptRepository,
+                qualitySubcharacteristicRepository,
+                qualityCharacteristicRepository,
+                modelVersionRepository,
+                modelSharingRepository);
     }
 
     @Test

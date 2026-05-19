@@ -39,6 +39,12 @@ export interface QualityModel {
   isCustom?: boolean;
   createdBy?: string;
   createdAt?: Date;
+  purpose?: string;
+  scope?: string;
+  informationNeed?: InformationNeed;
+  ossAspects?: OssAspectWeight[];
+  measurableConcepts?: ExtendedMeasurableConcept[];
+  impacts?: RelationImpact[];
 }
 
 // Model Version History
@@ -124,6 +130,7 @@ export interface MeasurableConcept {
   definition?: string;
   information_need_id: string;
   parent_model_id: string;
+  oss_aspect_id?: string;
 }
 
 // Entity (concrete/abstract objects to be measured)
@@ -152,6 +159,23 @@ export interface RelationImpact {
   target_subchar_id: string;
   impact_value: '+' | '-' | '0' | '++' | '--';
   rationale?: string;
+}
+
+export interface OssAspectWeight {
+  oss_aspect_id: string;
+  aspect_name: string;
+  weight?: number;
+  code_based?: boolean;
+}
+
+export interface ExtendedMeasure extends Measure {
+  measure_id?: string;
+}
+
+export interface ExtendedMeasurableConcept extends MeasurableConcept {
+  oss_aspect?: 'code-based' | 'community-based';
+  measures?: ExtendedMeasure[];
+  entities?: Entity[];
 }
 
 // ============================================================

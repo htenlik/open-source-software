@@ -7,7 +7,16 @@ import com.example.demo.exception.NotFoundException;
 import com.example.demo.mapper.QualityModelMapper;
 import com.example.demo.model.QualityModel;
 import com.example.demo.model.User;
+import com.example.demo.repository.EntityMeasurableRelationRepository;
+import com.example.demo.repository.EntityRecordRepository;
+import com.example.demo.repository.MeasurableConceptRepository;
+import com.example.demo.repository.MeasureMeasurableRepository;
+import com.example.demo.repository.ModelSharingRepository;
+import com.example.demo.repository.ModelVersionRepository;
+import com.example.demo.repository.QualityCharacteristicRepository;
 import com.example.demo.repository.QualityModelRepository;
+import com.example.demo.repository.QualitySubcharacteristicRepository;
+import com.example.demo.repository.RelationImpactRepository;
 import com.example.demo.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,14 +33,41 @@ public class QualityModelService {
     private final QualityModelRepository qualityModelRepository;
     private final UserRepository userRepository;
     private final QualityModelMapper mapper;
+    private final RelationImpactRepository relationImpactRepository;
+    private final EntityMeasurableRelationRepository entityMeasurableRelationRepository;
+    private final EntityRecordRepository entityRecordRepository;
+    private final MeasureMeasurableRepository measureMeasurableRepository;
+    private final MeasurableConceptRepository measurableConceptRepository;
+    private final QualitySubcharacteristicRepository qualitySubcharacteristicRepository;
+    private final QualityCharacteristicRepository qualityCharacteristicRepository;
+    private final ModelVersionRepository modelVersionRepository;
+    private final ModelSharingRepository modelSharingRepository;
 
     public QualityModelService(
             QualityModelRepository qualityModelRepository,
             UserRepository userRepository,
-            QualityModelMapper mapper) {
+            QualityModelMapper mapper,
+            RelationImpactRepository relationImpactRepository,
+            EntityMeasurableRelationRepository entityMeasurableRelationRepository,
+            EntityRecordRepository entityRecordRepository,
+            MeasureMeasurableRepository measureMeasurableRepository,
+            MeasurableConceptRepository measurableConceptRepository,
+            QualitySubcharacteristicRepository qualitySubcharacteristicRepository,
+            QualityCharacteristicRepository qualityCharacteristicRepository,
+            ModelVersionRepository modelVersionRepository,
+            ModelSharingRepository modelSharingRepository) {
         this.qualityModelRepository = qualityModelRepository;
         this.userRepository = userRepository;
         this.mapper = mapper;
+        this.relationImpactRepository = relationImpactRepository;
+        this.entityMeasurableRelationRepository = entityMeasurableRelationRepository;
+        this.entityRecordRepository = entityRecordRepository;
+        this.measureMeasurableRepository = measureMeasurableRepository;
+        this.measurableConceptRepository = measurableConceptRepository;
+        this.qualitySubcharacteristicRepository = qualitySubcharacteristicRepository;
+        this.qualityCharacteristicRepository = qualityCharacteristicRepository;
+        this.modelVersionRepository = modelVersionRepository;
+        this.modelSharingRepository = modelSharingRepository;
     }
 
     @Transactional(readOnly = true)
@@ -122,6 +158,15 @@ public class QualityModelService {
         if (!qualityModelRepository.existsById(modelId)) {
             throw new NotFoundException("Quality model not found: " + modelId);
         }
+        relationImpactRepository.deleteBySourceMeasurable_ParentModel_QualityModelId(modelId);
+        entityMeasurableRelationRepository.deleteByMeasurableConcept_ParentModel_QualityModelId(modelId);
+        entityRecordRepository.deleteByAssociatedCharacteristic_ParentModel_QualityModelId(modelId);
+        measureMeasurableRepository.deleteByMeasurableConcept_ParentModel_QualityModelId(modelId);
+        measurableConceptRepository.deleteByParentModel_QualityModelId(modelId);
+        qualitySubcharacteristicRepository.deleteByParentCharacteristic_ParentModel_QualityModelId(modelId);
+        qualityCharacteristicRepository.deleteByParentModel_QualityModelId(modelId);
+        modelVersionRepository.deleteByQualityModel_QualityModelId(modelId);
+        modelSharingRepository.deleteByQualityModel_QualityModelId(modelId);
         qualityModelRepository.deleteById(modelId);
     }
 
