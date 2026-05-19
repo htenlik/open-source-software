@@ -20,7 +20,7 @@ describe("apiClient", () => {
     const response = await apiClient<{ success: boolean }>("/health");
 
     expect(response).toEqual({ success: true });
-    expect(fetch).toHaveBeenCalledWith("http://localhost:8080/api/health", expect.any(Object));
+    expect(fetch).toHaveBeenCalledWith("http://localhost:8081/api/health", expect.any(Object));
   });
 
   it("adds a bearer token from local storage when present", async () => {

@@ -24,7 +24,7 @@ cd ossBackend
 ./mvnw spring-boot:run
 ```
 
-Backend API: `http://localhost:8080/api`
+Backend API: `http://localhost:8081/api`
 
 The backend reads these environment variables:
 
@@ -66,7 +66,7 @@ Frontend URL: `http://127.0.0.1:3000`
 The frontend API base URL is configured with:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:8080/api
+VITE_API_BASE_URL=http://localhost:8081/api
 ```
 
 ## Tests
@@ -114,6 +114,6 @@ No demo accounts are seeded yet. Use the registration screen to create a local u
 ## Troubleshooting
 
 - If Docker cannot pull images because `docker-credential-desktop` is missing, fix Docker Desktop credential helper configuration or use an available local `postgres:16` image.
-- If port `8080` is already used, start the backend with `SERVER_PORT=8081 ./mvnw spring-boot:run` and run the frontend with `VITE_API_BASE_URL=http://localhost:8081/api npm run dev`.
+- If port `8081` is already used, stop the conflicting service or run the backend with another `SERVER_PORT` and set `VITE_API_BASE_URL` to the matching `/api` URL.
 - If CORS blocks the frontend, set `FRONTEND_ORIGIN` to the exact frontend origin, for example `http://127.0.0.1:3000`.
 - If E2E browsers are missing, run `cd ossFrontend && npx playwright install chromium`.
