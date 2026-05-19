@@ -12,9 +12,10 @@ interface ModelBuilderProps {
   onSave: (model: QualityModel) => void;
   initialModel?: QualityModel;
   mode?: "create" | "edit";
+  isSaving?: boolean;
 }
 
-export function ModelBuilder({ onSave, initialModel, mode = "create" }: ModelBuilderProps) {
+export function ModelBuilder({ onSave, initialModel, mode = "create", isSaving = false }: ModelBuilderProps) {
   const { user } = useAuth();
   const isExpert = user?.role === "Expert" || user?.role === "Admin";
   const [activeTab, setActiveTab] = useState<"visual" | "dsl">(isExpert ? "dsl" : "visual");
@@ -67,15 +68,15 @@ export function ModelBuilder({ onSave, initialModel, mode = "create" }: ModelBui
               </TabsList>
               
               <TabsContent value="visual">
-                <ModelBuilderVisualNew onSave={onSave} initialModel={initialModel} />
+                <ModelBuilderVisualNew onSave={onSave} initialModel={initialModel} isSaving={isSaving} />
               </TabsContent>
               
               <TabsContent value="dsl">
-                <ModelBuilderDSL onSave={onSave} initialModel={initialModel} />
+                <ModelBuilderDSL onSave={onSave} initialModel={initialModel} isSaving={isSaving} />
               </TabsContent>
             </Tabs>
           ) : (
-            <ModelBuilderVisualNew onSave={onSave} initialModel={initialModel} />
+            <ModelBuilderVisualNew onSave={onSave} initialModel={initialModel} isSaving={isSaving} />
           )}
         </CardContent>
       </Card>

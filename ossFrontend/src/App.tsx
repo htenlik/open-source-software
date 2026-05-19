@@ -65,12 +65,15 @@ function AppContent() {
   const [analysisProgress, setAnalysisProgress] = useState(0);
   const [results, setResults] = useState<AssessmentResult[]>([]);
   const [detailsDialogModel, setDetailsDialogModel] = useState<QualityModel | null>(null);
+  const [isLoadingModelDetails, setIsLoadingModelDetails] = useState(false);
   const [isLibraryDialogOpen, setIsLibraryDialogOpen] = useState(false);
   
   // Custom models state
   const [customModels, setCustomModels] = useState<QualityModel[]>([]);
   const [editingModel, setEditingModel] = useState<QualityModel | null>(null);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
+  const [isSavingModel, setIsSavingModel] = useState(false);
+  const [deletingModelId, setDeletingModelId] = useState<string | null>(null);
 
   // Combine system and custom models
   const allModels = [...mockModels, ...customModels];
@@ -109,9 +112,14 @@ function AppContent() {
     }
 
     try {
+      setIsLoadingModelDetails(true);
+      setDetailsDialogModel(model);
       setDetailsDialogModel(await getFullModel(model.id ?? model.quality_model_id));
     } catch (error) {
+      setDetailsDialogModel(null);
       toast.error(error instanceof Error ? error.message : "Could not load model details");
+    } finally {
+      setIsLoadingModelDetails(false);
     }
   };
 
@@ -122,6 +130,7 @@ function AppContent() {
     }
 
     try {
+      setIsSavingModel(true);
       if (editingModel) {
         await updateFullModel(model, user.id);
         toast.success("Model updated successfully!");
@@ -134,6 +143,8 @@ function AppContent() {
       setCurrentView("my-models");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save model");
+    } finally {
+      setIsSavingModel(false);
     }
   };
 
@@ -144,14 +155,19 @@ function AppContent() {
 
   const handleDeleteModel = async (modelId: string) => {
     try {
+      setDeletingModelId(modelId);
       await deleteModel(modelId);
-      setCustomModels(customModels.filter((m) => m.id !== modelId));
+      setCustomModels((previousModels) =>
+        previousModels.filter((m) => (m.id ?? m.quality_model_id) !== modelId)
+      );
       if (selectedModelId === modelId) {
         setSelectedModelId(null);
       }
       toast.success("Model deleted successfully!");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not delete model");
+    } finally {
+      setDeletingModelId(null);
     }
   };
 
@@ -228,6 +244,7 @@ function AppContent() {
         onClose={() => setDetailsDialogModel(null)}
         onSelect={handleSelectModel}
         isSelected={detailsDialogModel?.id === selectedModelId}
+        isLoading={isLoadingModelDetails}
       />
 
       <ModelLibraryDialog
@@ -514,6 +531,7 @@ function AppContent() {
                   onSave={handleSaveModel}
                   initialModel={editingModel || undefined}
                   mode={editingModel ? "edit" : "create"}
+                  isSaving={isSavingModel}
                 />
               </Suspense>
             )}
@@ -527,6 +545,7 @@ function AppContent() {
                   onEdit={handleEditModel}
                   onDelete={handleDeleteModel}
                   onCreateNew={handleCreateNew}
+                  deletingModelId={deletingModelId}
                 />
               </Suspense>
             )}

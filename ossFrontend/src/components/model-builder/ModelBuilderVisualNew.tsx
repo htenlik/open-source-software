@@ -28,6 +28,7 @@ import { useAuth } from "../../contexts/AuthContext";
 interface ModelBuilderVisualNewProps {
   onSave: (model: QualityModel) => void;
   initialModel?: QualityModel;
+  isSaving?: boolean;
 }
 
 interface SubCharMCLink {
@@ -44,7 +45,7 @@ interface ExtendedCharacteristic extends Characteristic {
   subCharacteristics?: ExtendedSubCharacteristic[];
 }
 
-export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisualNewProps) {
+export function ModelBuilderVisualNew({ onSave, initialModel, isSaving = false }: ModelBuilderVisualNewProps) {
   const { user } = useAuth();
   const isExpert = user?.role === "Expert" || user?.role === "Admin";
   
@@ -1399,12 +1400,12 @@ export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisu
         </div>
         <Button
           onClick={handleSave}
-          disabled={!isValid}
+          disabled={!isValid || isSaving}
           className="bg-[#556b2f] hover:bg-[#6b8535]"
           size="lg"
         >
           <Save className="size-4 mr-2" />
-          Save Model
+          {isSaving ? "Saving..." : "Save Model"}
         </Button>
       </div>
     </div>

@@ -11,6 +11,7 @@ import { useAuth } from "../../contexts/AuthContext";
 interface ModelBuilderDSLProps {
   onSave: (model: QualityModel) => void;
   initialModel?: QualityModel;
+  isSaving?: boolean;
 }
 
 const exampleDSL = `model OpenBRR {
@@ -38,12 +39,13 @@ const exampleDSL = `model OpenBRR {
   }
 }`;
 
-export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) {
+export function ModelBuilderDSL({ onSave, initialModel, isSaving = false }: ModelBuilderDSLProps) {
   const { user } = useAuth();
   const [dslCode, setDslCode] = useState(initialModel ? generateDSLFromModel(initialModel) : exampleDSL);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [preview, setPreview] = useState<QualityModel | null>(null);
+  const [isParsing, setIsParsing] = useState(false);
   const trimmedDsl = dslCode.trim();
 
   const handleParse = async () => {
@@ -57,12 +59,15 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
     }
     
     try {
+      setIsParsing(true);
       const parsed = await parseDslModel(trimmedDsl, user?.id);
       setPreview(parsed);
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to parse DSL");
       setPreview(null);
+    } finally {
+      setIsParsing(false);
     }
   };
 
@@ -127,19 +132,20 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
             <Button
               onClick={() => void handleParse()}
               className="bg-[#556b2f] hover:bg-[#6b8535]"
-              disabled={!trimmedDsl}
+              disabled={!trimmedDsl || isParsing || isSaving}
             >
               <Eye className="size-4 mr-2" />
-              Parse & Preview
+              {isParsing ? "Parsing..." : "Parse & Preview"}
             </Button>
             
             {preview && (
               <Button
                 onClick={handleSave}
                 variant="outline"
+                disabled={isSaving || isParsing}
               >
                 <CheckCircle2 className="size-4 mr-2" />
-                Save Model
+                {isSaving ? "Saving..." : "Save Model"}
               </Button>
             )}
           </div>
