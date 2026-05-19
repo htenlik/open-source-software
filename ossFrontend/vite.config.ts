@@ -59,6 +59,7 @@
     },
     test: {
       environment: 'jsdom',
+      exclude: ['e2e/**', 'node_modules/**', 'build/**'],
       environmentOptions: {
         jsdom: {
           url: 'http://localhost:3000',
