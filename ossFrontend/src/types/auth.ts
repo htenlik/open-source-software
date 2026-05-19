@@ -1,9 +1,11 @@
+export type UserRole = "Admin" | "Expert" | "User";
+
 export interface User {
   id: string;
   email: string;
   name: string;
-  role: "expert" | "non-expert" | "admin";
-  createdAt: Date;
+  role: UserRole;
+  createdAt: string;
 }
 
 export interface AuthState {

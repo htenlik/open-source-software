@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AuthScreen } from "./components/auth/AuthScreen";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AppNavigation, AppView } from "./components/AppNavigation";
 import { ModelCard } from "./components/ModelCard";
 import { ModelDetailsDialog } from "./components/ModelDetailsDialog";
@@ -48,11 +49,6 @@ function AppContent() {
   const allModels = [...mockModels, ...customModels];
   const selectedModel = allModels.find((m) => m.id === selectedModelId);
   const featuredModels = mockModels.filter((m) => m.featured);
-
-  // Auth handlers
-  if (!isAuthenticated) {
-    return <AuthScreen onLogin={login} onRegister={register} />;
-  }
 
   // Model handlers
   const handleSelectModel = (modelId: string) => {
@@ -149,6 +145,10 @@ function AppContent() {
   const canAnalyze = selectedProjects.length >= 2;
 
   return (
+    <ProtectedRoute
+      isAuthenticated={isAuthenticated}
+      fallback={<AuthScreen onLogin={login} onRegister={register} />}
+    >
     <div className="flex h-screen overflow-hidden bg-[#f4f1ea]">
       <Toaster />
       
@@ -470,6 +470,7 @@ function AppContent() {
         </main>
       </div>
     </div>
+    </ProtectedRoute>
   );
 }
 
