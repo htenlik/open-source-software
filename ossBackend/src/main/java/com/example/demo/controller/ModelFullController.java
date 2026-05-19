@@ -52,6 +52,7 @@ public class ModelFullController {
     private final UserRepository userRepository;
     private final InformationNeedRepository informationNeedRepository;
     private final MeasureRepository measureRepository;
+    private final QualityCharacteristicRepository qualityCharacteristicRepository;
     private final QualitySubcharacteristicRepository qualitySubcharacteristicRepository;
 
 public ModelFullController(
@@ -63,6 +64,7 @@ public ModelFullController(
         UserRepository userRepository,
         InformationNeedRepository informationNeedRepository,
         MeasureRepository measureRepository,
+        QualityCharacteristicRepository qualityCharacteristicRepository,
         QualitySubcharacteristicRepository qualitySubcharacteristicRepository) {
 
     this.qualityModelRepository = qualityModelRepository;
@@ -74,6 +76,7 @@ public ModelFullController(
     this.userRepository = userRepository;
     this.informationNeedRepository = informationNeedRepository;
     this.measureRepository = measureRepository;
+    this.qualityCharacteristicRepository = qualityCharacteristicRepository;
     this.qualitySubcharacteristicRepository = qualitySubcharacteristicRepository;
 }
 
@@ -267,6 +270,8 @@ public ModelFullController(
         model.setStatus(req.getStatus() != null ? req.getStatus() : "draft");
         qualityModelRepository.save(model);
 
+        persistCharacteristics(model, req.getCharacteristics());
+
         // 3) information need (optional but recommended)
         InformationNeed infoNeed = null;
         if (req.getInformationNeed() != null) {
@@ -380,7 +385,8 @@ public ModelFullController(
         }
 
         // Return full model (reuse GET)
-        return ResponseEntity.status(HttpStatus.CREATED).body("created " + req.getQualityModelId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Map.of("message", "created", "qualityModelId", req.getQualityModelId()));
     }
 
     @PutMapping("/models-full/{modelId}")
@@ -405,6 +411,8 @@ public ModelFullController(
 
         model.setLastModifiedDate(java.time.LocalDateTime.now());
         qualityModelRepository.save(model);
+
+        persistCharacteristics(model, req.getCharacteristics());
 
         // 2) wipe old graph (impacts -> measure links -> measurables)
         relationImpactRepository.deleteBySourceMeasurable_ParentModel_QualityModelId(modelId);
@@ -518,7 +526,64 @@ public ModelFullController(
             }
         }
 
-        return ResponseEntity.ok("updated " + modelId);
+        return ResponseEntity.ok(Map.of("message", "updated", "qualityModelId", modelId));
+    }
+
+    private void persistCharacteristics(
+            QualityModel model, List<QualityModelFullDto.CharacteristicDto> characteristicDtos) {
+        if (characteristicDtos == null) {
+            return;
+        }
+
+        int charOrder = 0;
+        for (QualityModelFullDto.CharacteristicDto charDto : characteristicDtos) {
+            if (charDto.getCharacteristicId() == null || charDto.getCharacteristicId().isBlank()) {
+                charDto.setCharacteristicId("C_" + model.getQualityModelId() + "_" + java.util.UUID.randomUUID());
+            }
+
+            QualityCharacteristic characteristic = qualityCharacteristicRepository
+                    .findById(charDto.getCharacteristicId())
+                    .orElse(new QualityCharacteristic());
+            characteristic.setCharacteristicId(charDto.getCharacteristicId());
+            characteristic.setParentModel(model);
+            characteristic.setName(charDto.getName());
+            characteristic.setDescription(charDto.getDescription());
+            characteristic.setWeight(charDto.getWeight());
+            characteristic.setDisplayOrder(
+                    charDto.getDisplayOrder() != null ? charDto.getDisplayOrder() : charOrder);
+            qualityCharacteristicRepository.save(characteristic);
+
+            persistSubcharacteristics(characteristic, charDto.getSubcharacteristics());
+            charOrder++;
+        }
+    }
+
+    private void persistSubcharacteristics(
+            QualityCharacteristic characteristic,
+            List<QualityModelFullDto.SubcharacteristicDto> subcharacteristicDtos) {
+        if (subcharacteristicDtos == null) {
+            return;
+        }
+
+        int subOrder = 0;
+        for (QualityModelFullDto.SubcharacteristicDto subDto : subcharacteristicDtos) {
+            if (subDto.getSubcharacteristicId() == null || subDto.getSubcharacteristicId().isBlank()) {
+                subDto.setSubcharacteristicId("SC_" + characteristic.getCharacteristicId() + "_" + java.util.UUID.randomUUID());
+            }
+
+            QualitySubcharacteristic subcharacteristic = qualitySubcharacteristicRepository
+                    .findById(subDto.getSubcharacteristicId())
+                    .orElse(new QualitySubcharacteristic());
+            subcharacteristic.setSubcharacteristicId(subDto.getSubcharacteristicId());
+            subcharacteristic.setParentCharacteristic(characteristic);
+            subcharacteristic.setName(subDto.getName());
+            subcharacteristic.setDescription(subDto.getDescription());
+            subcharacteristic.setWeight(subDto.getWeight());
+            subcharacteristic.setDisplayOrder(
+                    subDto.getDisplayOrder() != null ? subDto.getDisplayOrder() : subOrder);
+            qualitySubcharacteristicRepository.save(subcharacteristic);
+            subOrder++;
+        }
     }
 
 

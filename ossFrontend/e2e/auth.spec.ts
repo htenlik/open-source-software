@@ -34,3 +34,37 @@ test("register, logout, and login flow works", async ({ page }) => {
 
   await expect(page.getByText("Evaluate Projects")).toBeVisible();
 });
+
+test("custom visual model is saved to the backend and survives reload", async ({ page }) => {
+  const unique = Date.now();
+  const email = `model-${unique}@example.com`;
+  const password = "secret123";
+  const name = `Model Demo User ${unique}`;
+  const modelName = `Instructor Demo Model ${unique}`;
+
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Register" }).click();
+  await page.getByLabel("Full Name").fill(name);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm Password").fill(password);
+  await page.getByRole("button", { name: /create account/i }).click();
+  await expect(page.getByText("Evaluate Projects")).toBeVisible();
+
+  await page.getByRole("button", { name: /create model/i }).click();
+  await page.getByLabel("Model Name *").fill(modelName);
+  await page.getByLabel("Description *").fill("Persistent quality model created during E2E.");
+  await page.getByRole("button", { name: /add custom/i }).click();
+  await page.getByPlaceholder("e.g., Maintainability").fill("Maintainability");
+  await page.getByRole("button", { name: /^add$/i }).click();
+  await page.getByPlaceholder("e.g., Analyzability").fill("Analyzability");
+  await page.getByRole("button", { name: /save model/i }).click();
+
+  await expect(page.getByText(modelName)).toBeVisible();
+  await expect(page.getByText("Maintainability")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: /my models/i }).click();
+  await expect(page.getByText(modelName)).toBeVisible();
+  await expect(page.getByText("Maintainability")).toBeVisible();
+});

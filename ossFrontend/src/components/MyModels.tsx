@@ -19,18 +19,19 @@ import { Code2, Edit, Trash2, Search, Plus, Info, Layers, Target } from "lucide-
 
 interface MyModelsProps {
   models: QualityModel[];
+  isLoading?: boolean;
   onEdit: (model: QualityModel) => void;
-  onDelete: (modelId: string) => void;
+  onDelete: (modelId: string) => void | Promise<void>;
   onCreateNew: () => void;
 }
 
-export function MyModels({ models, onEdit, onDelete, onCreateNew }: MyModelsProps) {
+export function MyModels({ models, isLoading = false, onEdit, onDelete, onCreateNew }: MyModelsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   const filteredModels = models.filter((model) =>
-    model.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    model.description.toLowerCase().includes(searchQuery.toLowerCase())
+    (model.name ?? model.model_name).toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (model.description ?? "").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -63,7 +64,14 @@ export function MyModels({ models, onEdit, onDelete, onCreateNew }: MyModelsProp
       </div>
 
       {/* Models List */}
-      {filteredModels.length === 0 ? (
+      {isLoading ? (
+        <Card className="border-dashed border-2 border-[#c3bfa3] bg-[#e6e2d3]">
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Code2 className="size-12 text-[#556b2f] mb-4" />
+            <h3 className="text-lg mb-2">Loading your models...</h3>
+          </CardContent>
+        </Card>
+      ) : filteredModels.length === 0 ? (
         <Card className="border-dashed border-2 border-[#c3bfa3] bg-[#e6e2d3]">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Code2 className="size-12 text-[#556b2f] mb-4" />
@@ -83,12 +91,12 @@ export function MyModels({ models, onEdit, onDelete, onCreateNew }: MyModelsProp
       ) : (
         <div className="grid gap-4">
           {filteredModels.map((model) => (
-            <Card key={model.id} className="hover:shadow-md transition-shadow">
+            <Card key={model.id ?? model.quality_model_id} className="hover:shadow-md transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <CardTitle className="flex items-center gap-2">
-                      {model.name}
+                      {model.name ?? model.model_name}
                       <Badge variant="outline">v{model.version}</Badge>
                       <Badge className="bg-[#8a9a5b] hover:bg-[#556b2f]">
                         Custom
@@ -116,7 +124,7 @@ export function MyModels({ models, onEdit, onDelete, onCreateNew }: MyModelsProp
                 <div className="flex flex-wrap gap-2 mb-4">
                   {model.characteristics?.map((characteristic) => (
                     <Badge
-                      key={characteristic.id}
+                      key={characteristic.id ?? characteristic.characteristic_id}
                       variant="secondary"
                       className="text-xs bg-[#e6e2d3] text-[#556b2f]"
                     >
@@ -137,7 +145,7 @@ export function MyModels({ models, onEdit, onDelete, onCreateNew }: MyModelsProp
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setDeleteConfirm(model.id)}
+                    onClick={() => setDeleteConfirm(model.id ?? model.quality_model_id)}
                     className="text-red-600 hover:text-red-700 hover:bg-red-50"
                   >
                     <Trash2 className="size-4 mr-2" />
