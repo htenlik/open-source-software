@@ -1,0 +1,158 @@
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-size: 16px;
+
+  /* Base Palette – Natural Light Theme */
+  --background: #f4f1ea; /* soft beige */
+  --foreground: #2e352a; /* dark olive text */
+  --card: #ffffff;
+  --card-foreground: #2e352a;
+  --popover: #ffffff;
+  --popover-foreground: #2e352a;
+
+  --primary: #556b2f; /* olive green */
+  --primary-foreground: #f9f9f7; /* light foreground */
+
+  --secondary: #d4cbb8; /* warm natural tone */
+  --secondary-foreground: #2e352a;
+
+  --muted: #e6e2d3;
+  --muted-foreground: #5b5b4f;
+
+  --accent: #c3bfa3; /* sage tone */
+  --accent-foreground: #2e352a;
+
+  --destructive: #b94e48; /* muted terracotta red */
+  --destructive-foreground: #ffffff;
+
+  --border: rgba(60, 70, 60, 0.2);
+  --input: #f8f8f4;
+  --input-background: #fafaf7;
+  --switch-background: #d9d4c3;
+
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+
+  --ring: #b5bda3;
+
+  /* Chart accents – natural, earthy palette */
+  --chart-1: #556b2f;
+  --chart-2: #9a8f68;
+  --chart-3: #a17c4a;
+  --chart-4: #d6b37a;
+  --chart-5: #8a9a5b;
+
+  --radius: 0.625rem;
+
+  /* Sidebar */
+  --sidebar: #ece9df;
+  --sidebar-foreground: #2e352a;
+  --sidebar-primary: #556b2f;
+  --sidebar-primary-foreground: #f4f1ea;
+  --sidebar-accent: #cfc9b4;
+  --sidebar-accent-foreground: #2e352a;
+  --sidebar-border: #d9d4c3;
+  --sidebar-ring: #b5bda3;
+}
+
+/* 🌑 Dark Olive Mode */
+.dark {
+  --background: #2f3a2d; /* dark olive green */
+  --foreground: #f1efe7; /* soft cream text */
+  --card: #384636; /* slightly lighter olive */
+  --card-foreground: #f1efe7;
+  --popover: #3b4a3f;
+  --popover-foreground: #f4f2ec;
+
+  --primary: #a3b18a; /* muted moss green */
+  --primary-foreground: #1d241b;
+
+  --secondary: #5f6f56; /* dark sage */
+  --secondary-foreground: #f1efe7;
+
+  --muted: #495743;
+  --muted-foreground: #bfc6b8;
+
+  --accent: #6b7b66;
+  --accent-foreground: #f1efe7;
+
+  --destructive: #8b3a3a; /* muted red */
+  --destructive-foreground: #f4f2ec;
+
+  --border: #4c5748;
+  --input: #404c3d;
+  --ring: #7d8a74;
+
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+
+  /* Earthy chart tones */
+  --chart-1: #a3b18a;
+  --chart-2: #8d7b68;
+  --chart-3: #b5a87f;
+  --chart-4: #d4cbb8;
+  --chart-5: #7a8456;
+
+  /* Sidebar – darker olive variant */
+  --sidebar: #374132;
+  --sidebar-foreground: #f1efe7;
+  --sidebar-primary: #a3b18a;
+  --sidebar-primary-foreground: #1d241b;
+  --sidebar-accent: #495743;
+  --sidebar-accent-foreground: #f1efe7;
+  --sidebar-border: #4c5748;
+  --sidebar-ring: #7d8a74;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
