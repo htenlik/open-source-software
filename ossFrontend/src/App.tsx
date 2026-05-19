@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AuthScreen } from "./components/auth/AuthScreen";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -20,6 +20,7 @@ import { Progress } from "./components/ui/progress";
 import { Badge } from "./components/ui/badge";
 import { Toaster } from "./components/ui/sonner";
 import { toast } from "sonner@2.0.3";
+import { createFullModel, deleteModel, getMyModels, updateFullModel } from "./api/modelApi";
 import { mockModels } from "./data/mockModels";
 import { mockResults, mockProjects as sampleProjects } from "./data/mockResults";
 import { OSSProject, AssessmentResult, QualityModel } from "./types";
@@ -44,11 +45,32 @@ function AppContent() {
   // Custom models state
   const [customModels, setCustomModels] = useState<QualityModel[]>([]);
   const [editingModel, setEditingModel] = useState<QualityModel | null>(null);
+  const [isLoadingModels, setIsLoadingModels] = useState(false);
 
   // Combine system and custom models
   const allModels = [...mockModels, ...customModels];
   const selectedModel = allModels.find((m) => m.id === selectedModelId);
   const featuredModels = mockModels.filter((m) => m.featured);
+
+  const loadCustomModels = useCallback(async () => {
+    if (!isAuthenticated || !user?.id) {
+      setCustomModels([]);
+      return;
+    }
+
+    setIsLoadingModels(true);
+    try {
+      setCustomModels(await getMyModels(user.id));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load custom models");
+    } finally {
+      setIsLoadingModels(false);
+    }
+  }, [isAuthenticated, user?.id]);
+
+  useEffect(() => {
+    void loadCustomModels();
+  }, [loadCustomModels]);
 
   // Model handlers
   const handleSelectModel = (modelId: string) => {
@@ -59,24 +81,26 @@ function AppContent() {
     setDetailsDialogModel(model);
   };
 
-  const handleSaveModel = (model: QualityModel) => {
-    if (editingModel) {
-      // Update existing model
-      setCustomModels(customModels.map((m) => (m.id === model.id ? model : m)));
-      toast.success("Model updated successfully!");
-      setEditingModel(null);
-    } else {
-      // Create new model
-      const newModel: QualityModel = {
-        ...model,
-        isCustom: true,
-        createdBy: user?.id,
-        createdAt: new Date(),
-      };
-      setCustomModels([...customModels, newModel]);
-      toast.success("Model created successfully!");
+  const handleSaveModel = async (model: QualityModel) => {
+    if (!user?.id) {
+      toast.error("Please log in before saving a model");
+      return;
     }
-    setCurrentView("my-models");
+
+    try {
+      if (editingModel) {
+        await updateFullModel(model, user.id);
+        toast.success("Model updated successfully!");
+        setEditingModel(null);
+      } else {
+        await createFullModel(model, user.id);
+        toast.success("Model created successfully!");
+      }
+      await loadCustomModels();
+      setCurrentView("my-models");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save model");
+    }
   };
 
   const handleEditModel = (model: QualityModel) => {
@@ -84,9 +108,17 @@ function AppContent() {
     setCurrentView("create-model");
   };
 
-  const handleDeleteModel = (modelId: string) => {
-    setCustomModels(customModels.filter((m) => m.id !== modelId));
-    toast.success("Model deleted successfully!");
+  const handleDeleteModel = async (modelId: string) => {
+    try {
+      await deleteModel(modelId);
+      setCustomModels(customModels.filter((m) => m.id !== modelId));
+      if (selectedModelId === modelId) {
+        setSelectedModelId(null);
+      }
+      toast.success("Model deleted successfully!");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete model");
+    }
   };
 
   const handleCreateNew = () => {
@@ -448,6 +480,7 @@ function AppContent() {
             {currentView === "my-models" && (
               <MyModels
                 models={customModels}
+                isLoading={isLoadingModels}
                 onEdit={handleEditModel}
                 onDelete={handleDeleteModel}
                 onCreateNew={handleCreateNew}
