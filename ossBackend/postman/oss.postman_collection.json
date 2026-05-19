@@ -1,0 +1,574 @@
+{
+	"info": {
+		"_postman_id": "16bb124a-5c29-42d1-af96-708bde7f6c46",
+		"name": "oss",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46557092",
+		"_collection_link": "https://ardaaksakal.postman.co/workspace/Arda-Aksakal's-Workspace~cbb4c0c6-d9f8-40b0-8f9c-b7b644d39b94/collection/46557092-16bb124a-5c29-42d1-af96-708bde7f6c46?action=share&source=collection_link&creator=46557092"
+	},
+	"item": [
+		{
+			"name": "model 1",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"qualityModelId\": \"QM01\",\r\n  \"modelName\": \"OpenBRR\",\r\n  \"version\": \"1.0\",\r\n  \"authorId\": 1,\r\n  \"description\": \"Open Business Readiness Rating standardı.\",\r\n  \"isPublic\": true,\r\n  \"status\": \"published\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/models",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"models"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "kullanıcıya giriş",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"admin@oss.com\",\r\n  \"password\": \"admin123\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/auth/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "model 2",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"qualityModelId\": \"QM02\",\r\n  \"modelName\": \"SQO-OSS\",\r\n  \"version\": \"1.0\",\r\n  \"authorId\": 1,\r\n  \"description\": \"Software Quality Observatory for Open Source Software.\",\r\n  \"isPublic\": true,\r\n  \"status\": \"published\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/models",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"models"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "kullanıcının modellerinin bilgileri",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/my-models/1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"my-models",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "spesifik bir modelin bilgileri",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/models/QM01",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"models",
+						"QM01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "modelin bilgilerini update etme",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"description\": \"Güncellenmiş OpenBRR açıklaması.\",\r\n  \"isPublic\": false\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/models/QM01",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"models",
+						"QM01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"characteristicId\": \"QC01\",\r\n  \"parentModelId\": \"QM01\",\r\n  \"name\": \"Functionality\",\r\n  \"description\": \"Yazılımın işlevsellik kalitesi\",\r\n  \"weight\": 0.20\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"characteristicId\": \"QC02\",\r\n  \"parentModelId\": \"QM01\",\r\n  \"name\": \"Usability\",\r\n  \"description\": \"Kullanım kolaylığı\",\r\n  \"weight\": 0.15\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"characteristicId\": \"QC03\",\r\n  \"parentModelId\": \"QM01\",\r\n  \"name\": \"Support\",\r\n  \"description\": \"Destek hizmetleri\",\r\n  \"weight\": 0.25\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"characteristicId\": \"QC04\",\r\n  \"parentModelId\": \"QM01\",\r\n  \"name\": \"Documentation\",\r\n  \"description\": \"Dokümantasyon kalitesi\",\r\n  \"weight\": 0.20\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"characteristicId\": \"QC06\",\r\n  \"parentModelId\": \"QM02\",\r\n  \"name\": \"Maintainability\",\r\n  \"description\": \"Bakım yapılabilirlik\",\r\n  \"weight\": 0.40\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"characteristicId\": \"QC08\",\r\n  \"parentModelId\": \"QM02\",\r\n  \"name\": \"Community Quality\",\r\n  \"description\": \"Topluluk kalitesi\",\r\n  \"weight\": 0.25\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-sub-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"subcharacteristicId\": \"SC01\",\r\n  \"parentCharacteristicId\": \"QC03\",\r\n  \"name\": \"Community Responsiveness\",\r\n  \"description\": \"Topluluğun cevap hızı\",\r\n  \"weight\": 0.50\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-sub-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-sub-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-sub-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"subcharacteristicId\": \"SC03\",\r\n  \"parentCharacteristicId\": \"QC04\",\r\n  \"name\": \"User Documentation\",\r\n  \"description\": \"Kullanıcı dokümanları\",\r\n  \"weight\": 0.50\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-sub-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-sub-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-sub-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"subcharacteristicId\": \"SC05\",\r\n  \"parentCharacteristicId\": \"QC06\",\r\n  \"name\": \"Modularity\",\r\n  \"description\": \"Modüler yapı\",\r\n  \"weight\": 0.50\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-sub-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-sub-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-sub-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"subcharacteristicId\": \"SC06\",\r\n  \"parentCharacteristicId\": \"QC06\",\r\n  \"name\": \"Analysability\",\r\n  \"description\": \"Analiz edilebilirlik\",\r\n  \"weight\": 0.30\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-sub-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-sub-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/quality-sub-characteristics",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"subcharacteristicId\": \"SC08\",\r\n  \"parentCharacteristicId\": \"QC08\",\r\n  \"name\": \"Issue Responsiveness\",\r\n  \"description\": \"Sorunlara dönüş hızı\",\r\n  \"weight\": 0.50\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/quality-sub-characteristics",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"quality-sub-characteristics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "http://localhost:8080/api/auth/register",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"admin2\",\r\n  \"email\": \"admin2@oss.com\",\r\n  \"password\": \"admin234\",\r\n  \"role\": \"Admin\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/auth/register",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"auth",
+						"register"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
