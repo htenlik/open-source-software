@@ -44,13 +44,20 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [preview, setPreview] = useState<QualityModel | null>(null);
+  const trimmedDsl = dslCode.trim();
 
   const handleParse = async () => {
     setError("");
     setSuccess(false);
+
+    if (!trimmedDsl) {
+      setError("Enter DSL before parsing.");
+      setPreview(null);
+      return;
+    }
     
     try {
-      const parsed = await parseDslModel(dslCode, user?.id);
+      const parsed = await parseDslModel(trimmedDsl, user?.id);
       setPreview(parsed);
       setSuccess(true);
     } catch (err) {
@@ -83,10 +90,21 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
           <div className="space-y-2">
             <Textarea
               value={dslCode}
-              onChange={(e) => setDslCode(e.target.value)}
+              onChange={(e) => {
+                setDslCode(e.target.value);
+                if (error) {
+                  setError("");
+                }
+                if (success) {
+                  setSuccess(false);
+                }
+              }}
               className="font-mono text-sm min-h-[400px] bg-white"
               placeholder="Enter DSL code..."
             />
+            <p className="text-xs text-muted-foreground">
+              Required: `model`, `version`, and at least one `characteristic`.
+            </p>
           </div>
 
           {error && (
@@ -109,6 +127,7 @@ export function ModelBuilderDSL({ onSave, initialModel }: ModelBuilderDSLProps) 
             <Button
               onClick={() => void handleParse()}
               className="bg-[#556b2f] hover:bg-[#6b8535]"
+              disabled={!trimmedDsl}
             >
               <Eye className="size-4 mr-2" />
               Parse & Preview
