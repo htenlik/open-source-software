@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: oss-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-oss}
+      POSTGRES_USER: ${POSTGRES_USER:-oss}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oss_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - oss-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-oss} -d ${POSTGRES_DB:-oss}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  oss-postgres-data:

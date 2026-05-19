@@ -16,7 +16,7 @@ interface ModelBuilderProps {
 
 export function ModelBuilder({ onSave, initialModel, mode = "create" }: ModelBuilderProps) {
   const { user } = useAuth();
-  const isExpert = user?.role === "expert" || user?.role === "admin";
+  const isExpert = user?.role === "Expert" || user?.role === "Admin";
   const [activeTab, setActiveTab] = useState<"visual" | "dsl">(isExpert ? "dsl" : "visual");
 
   return (

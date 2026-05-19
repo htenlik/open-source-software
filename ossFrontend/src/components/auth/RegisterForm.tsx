@@ -17,7 +17,7 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
-  const [role, setRole] = useState<User["role"]>("non-expert");
+  const [role, setRole] = useState<User["role"]>("User");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -30,8 +30,8 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
       return;
     }
 
@@ -103,9 +103,9 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="non-expert">Non-Expert User</SelectItem>
-            <SelectItem value="expert">Expert User</SelectItem>
-            <SelectItem value="admin">Administrator</SelectItem>
+            <SelectItem value="User">Non-Expert User</SelectItem>
+            <SelectItem value="Expert">Expert User</SelectItem>
+            <SelectItem value="Admin">Administrator</SelectItem>
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">

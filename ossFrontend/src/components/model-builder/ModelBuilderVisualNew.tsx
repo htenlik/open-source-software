@@ -56,7 +56,7 @@ interface ExtendedCharacteristic extends Characteristic {
 
 export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisualNewProps) {
   const { user } = useAuth();
-  const isExpert = user?.role === "expert" || user?.role === "admin";
+  const isExpert = user?.role === "Expert" || user?.role === "Admin";
   
   // Model basic info
   const [modelName, setModelName] = useState(initialModel?.name || "");

@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { loginUser, registerUser } from "../api/authApi";
 import { User, AuthState } from "../types/auth";
 
 interface AuthContextType extends AuthState {
@@ -8,6 +9,7 @@ interface AuthContextType extends AuthState {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AUTH_STORAGE_KEY = "oss-auth-user";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>({
@@ -15,75 +17,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: false,
   });
 
-  const login = async (email: string, password: string) => {
-    // Mock login - in production, this would call your backend API
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    
-    // Predefined demo accounts
-    let mockUser: User;
-    
-    if (email === "admin@ossquality.com") {
-      mockUser = {
-        id: "admin-001",
-        email: "admin@ossquality.com",
-        name: "Admin User",
-        role: "admin",
-        createdAt: new Date(),
-      };
-    } else if (email === "expert@ossquality.com") {
-      mockUser = {
-        id: "expert-001",
-        email: "expert@ossquality.com",
-        name: "Expert User",
-        role: "expert",
-        createdAt: new Date(),
-      };
-    } else if (email === "user@ossquality.com") {
-      mockUser = {
-        id: "user-001",
-        email: "user@ossquality.com",
-        name: "Non-Expert User",
-        role: "non-expert",
-        createdAt: new Date(),
-      };
-    } else {
-      mockUser = {
-        id: "user-" + Date.now(),
-        email,
-        name: email.split("@")[0],
-        role: "expert",
-        createdAt: new Date(),
-      };
+  useEffect(() => {
+    const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!storedUser) {
+      return;
     }
 
-    setAuthState({
-      user: mockUser,
-      isAuthenticated: true,
-    });
+    try {
+      const user = JSON.parse(storedUser) as User;
+      setAuthState({ user, isAuthenticated: true });
+    } catch {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    const response = await loginUser(email, password);
+
+    if (!response.success || !response.userId || !response.role) {
+      throw new Error(response.message);
+    }
+
+    const user: User = {
+      id: String(response.userId),
+      email,
+      name: email.split("@")[0],
+      role: response.role,
+      createdAt: new Date().toISOString(),
+    };
+
+    persistUser(user);
   };
 
   const register = async (email: string, password: string, name: string, role: User["role"]) => {
-    // Mock registration - in production, this would call your backend API
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    
-    const mockUser: User = {
-      id: "user-" + Date.now(),
+    const response = await registerUser(email, password, name, role);
+
+    if (!response.success || !response.userId) {
+      throw new Error(response.message);
+    }
+
+    const user: User = {
+      id: String(response.userId),
       email,
       name,
       role,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     };
 
-    setAuthState({
-      user: mockUser,
-      isAuthenticated: true,
-    });
+    persistUser(user);
   };
 
   const logout = () => {
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.localStorage.removeItem("oss-auth-token");
     setAuthState({
       user: null,
       isAuthenticated: false,
+    });
+  };
+
+  const persistUser = (user: User) => {
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    setAuthState({
+      user,
+      isAuthenticated: true,
     });
   };
 
