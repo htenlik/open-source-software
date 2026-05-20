@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { Alert, AlertDescription } from "./ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,9 +22,17 @@ interface MyModelsProps {
   onEdit: (model: QualityModel) => void;
   onDelete: (modelId: string) => void | Promise<void>;
   onCreateNew: () => void;
+  deletingModelId?: string | null;
 }
 
-export function MyModels({ models, isLoading = false, onEdit, onDelete, onCreateNew }: MyModelsProps) {
+export function MyModels({
+  models,
+  isLoading = false,
+  onEdit,
+  onDelete,
+  onCreateNew,
+  deletingModelId = null,
+}: MyModelsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
@@ -90,8 +97,12 @@ export function MyModels({ models, isLoading = false, onEdit, onDelete, onCreate
         </Card>
       ) : (
         <div className="grid gap-4">
-          {filteredModels.map((model) => (
-            <Card key={model.id ?? model.quality_model_id} className="hover:shadow-md transition-shadow">
+          {filteredModels.map((model) => {
+            const modelId = model.id ?? model.quality_model_id;
+            const isDeleting = deletingModelId === modelId;
+
+            return (
+              <Card key={modelId} className="hover:shadow-md transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -138,6 +149,7 @@ export function MyModels({ models, isLoading = false, onEdit, onDelete, onCreate
                     variant="outline"
                     size="sm"
                     onClick={() => onEdit(model)}
+                    disabled={isDeleting}
                   >
                     <Edit className="size-4 mr-2" />
                     Edit
@@ -145,16 +157,18 @@ export function MyModels({ models, isLoading = false, onEdit, onDelete, onCreate
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setDeleteConfirm(model.id ?? model.quality_model_id)}
+                    onClick={() => setDeleteConfirm(modelId)}
                     className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    disabled={isDeleting}
                   >
                     <Trash2 className="size-4 mr-2" />
-                    Delete
+                    {isDeleting ? "Deleting..." : "Delete"}
                   </Button>
                 </div>
               </CardContent>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
 
@@ -170,15 +184,16 @@ export function MyModels({ models, isLoading = false, onEdit, onDelete, onCreate
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              onClick={async () => {
                 if (deleteConfirm) {
-                  onDelete(deleteConfirm);
+                  await onDelete(deleteConfirm);
                   setDeleteConfirm(null);
                 }
               }}
               className="bg-red-600 hover:bg-red-700"
+              disabled={deleteConfirm === deletingModelId}
             >
-              Delete
+              {deleteConfirm === deletingModelId ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

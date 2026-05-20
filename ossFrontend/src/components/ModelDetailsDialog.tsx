@@ -18,6 +18,7 @@ interface ModelDetailsDialogProps {
   onClose: () => void;
   onSelect?: (modelId: string) => void;
   isSelected?: boolean;
+  isLoading?: boolean;
 }
 
 export function ModelDetailsDialog({
@@ -26,6 +27,7 @@ export function ModelDetailsDialog({
   onClose,
   onSelect,
   isSelected,
+  isLoading = false,
 }: ModelDetailsDialogProps) {
   if (!model) return null;
 
@@ -53,6 +55,11 @@ export function ModelDetailsDialog({
         </DialogHeader>
 
         <ScrollArea className="max-h-[calc(85vh-180px)]">
+          {isLoading ? (
+            <div className="py-12 text-center text-muted-foreground">
+              Loading model details...
+            </div>
+          ) : (
           <div className="space-y-6 pr-4">
             {/* Overview */}
             <div className="grid grid-cols-2 gap-4">
@@ -206,6 +213,7 @@ export function ModelDetailsDialog({
               </>
             )}
           </div>
+          )}
         </ScrollArea>
 
         <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
@@ -219,7 +227,7 @@ export function ModelDetailsDialog({
                 onClose();
               }}
               className="bg-[#556b2f] hover:bg-[#6b8535]"
-              disabled={isSelected}
+              disabled={isSelected || isLoading}
             >
               {isSelected ? "Already Selected" : "Select This Model"}
             </Button>

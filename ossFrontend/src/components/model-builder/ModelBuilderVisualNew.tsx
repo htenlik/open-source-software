@@ -28,6 +28,7 @@ import { useAuth } from "../../contexts/AuthContext";
 interface ModelBuilderVisualNewProps {
   onSave: (model: QualityModel) => void;
   initialModel?: QualityModel;
+  isSaving?: boolean;
 }
 
 interface SubCharMCLink {
@@ -44,7 +45,7 @@ interface ExtendedCharacteristic extends Characteristic {
   subCharacteristics?: ExtendedSubCharacteristic[];
 }
 
-export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisualNewProps) {
+export function ModelBuilderVisualNew({ onSave, initialModel, isSaving = false }: ModelBuilderVisualNewProps) {
   const { user } = useAuth();
   const isExpert = user?.role === "Expert" || user?.role === "Admin";
   
@@ -79,6 +80,35 @@ export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisu
   const [expandedChars, setExpandedChars] = useState<Set<string>>(new Set());
   const [expandedSubChars, setExpandedSubChars] = useState<Set<string>>(new Set());
   const [expandedMCs, setExpandedMCs] = useState<Set<string>>(new Set());
+
+  const validationIssues: string[] = [];
+  if (!modelName.trim()) {
+    validationIssues.push("Add a model name.");
+  }
+  if (!modelVersion.trim()) {
+    validationIssues.push("Add a version.");
+  }
+  if (!modelDescription.trim()) {
+    validationIssues.push("Add a description.");
+  }
+  if (characteristics.length === 0) {
+    validationIssues.push("Add at least one characteristic.");
+  }
+  if (characteristics.some((char) => !char.name?.trim())) {
+    validationIssues.push("Give every characteristic a name.");
+  }
+  if (characteristics.some((char) => (char.subCharacteristics?.length ?? 0) === 0)) {
+    validationIssues.push("Each characteristic should have at least one sub-characteristic.");
+  }
+  if (characteristics.some((char) => (char.subCharacteristics ?? []).some((sub) => !sub.name?.trim()))) {
+    validationIssues.push("Give every sub-characteristic a name.");
+  }
+  if (measurableConcepts.some((mc) => !mc.name?.trim())) {
+    validationIssues.push("Give every measurable concept a name or remove the empty one.");
+  }
+  if (measurableConcepts.some((mc) => (mc.measures ?? []).some((measure) => !measure.name?.trim()))) {
+    validationIssues.push("Give every measure a name or remove the empty one.");
+  }
 
   // Toggle functions
   const toggleChar = (id: string) => {
@@ -426,8 +456,7 @@ export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisu
   const ossAspectCounts = getOSSAspectCounts();
 
   // Validation
-  const isValid = modelName && modelDescription && characteristics.length > 0 &&
-    characteristics.every(char => char.name);
+  const isValid = validationIssues.length === 0;
 
   return (
     <div className="space-y-6">
@@ -1339,30 +1368,44 @@ export function ModelBuilderVisualNew({ onSave, initialModel }: ModelBuilderVisu
 
       {/* Save Button */}
       <div className="flex justify-between items-center">
-        <div className="flex gap-2">
-          <Badge variant="outline" className="py-2 px-3">
-            {characteristics.length} Characteristics
-          </Badge>
-          <Badge variant="outline" className="py-2 px-3">
-            {measurableConcepts.length} Measurable Concepts
-          </Badge>
-          <Badge variant="outline" className="py-2 px-3 bg-blue-50">
-            <Code className="size-3 mr-1" />
-            {ossAspectCounts.codeCount} Code-based
-          </Badge>
-          <Badge variant="outline" className="py-2 px-3 bg-green-50">
-            <Users className="size-3 mr-1" />
-            {ossAspectCounts.communityCount} Community-based
-          </Badge>
+        <div className="flex-1 space-y-3">
+          <div className="flex gap-2 flex-wrap">
+            <Badge variant="outline" className="py-2 px-3">
+              {characteristics.length} Characteristics
+            </Badge>
+            <Badge variant="outline" className="py-2 px-3">
+              {measurableConcepts.length} Measurable Concepts
+            </Badge>
+            <Badge variant="outline" className="py-2 px-3 bg-blue-50">
+              <Code className="size-3 mr-1" />
+              {ossAspectCounts.codeCount} Code-based
+            </Badge>
+            <Badge variant="outline" className="py-2 px-3 bg-green-50">
+              <Users className="size-3 mr-1" />
+              {ossAspectCounts.communityCount} Community-based
+            </Badge>
+          </div>
+          {!isValid && (
+            <Alert variant="destructive" className="max-w-3xl">
+              <Info className="h-4 w-4" />
+              <AlertDescription>
+                <ul className="list-disc pl-5 space-y-1">
+                  {validationIssues.map((issue) => (
+                    <li key={issue}>{issue}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
         <Button
           onClick={handleSave}
-          disabled={!isValid}
+          disabled={!isValid || isSaving}
           className="bg-[#556b2f] hover:bg-[#6b8535]"
           size="lg"
         >
           <Save className="size-4 mr-2" />
-          Save Model
+          {isSaving ? "Saving..." : "Save Model"}
         </Button>
       </div>
     </div>
